@@ -1,0 +1,17 @@
+{
+  "name": "calc-lib",
+  "version": "1.0.0",
+  "description": "Simple arithmetic expression evaluator for research study",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "calculator",
+    "expression-evaluator",
+    "arithmetic"
+  ],
+  "author": "Research Study",
+  "license": "MIT"
+}
