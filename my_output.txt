@@ -1,0 +1,1636 @@
+Combined contents of files from: .
+================================================================================
+
+
+================================================================================
+FILE: README.md
+================================================================================
+
+# Measuring Developers' Mental Models of Library Software Systems
+
+## Study Overview
+
+This repository contains all experimental materials for an empirical study investigating how function-level intent comments affect developers' mental models of library-like modules.
+
+**Research Question:** How do function-level intent comments, compared to uncommented code, influence the accuracy of developers' mental models of a library-like module?
+
+## Study Design
+
+- **Type:** Between-subjects controlled experiment
+- **Conditions:** 2 (No Comments vs. Intent Comments)
+- **Target Sample:** 20 participants (10 per condition)
+- **Duration:** ~30 minutes per session
+- **Task:** Construct block diagram of internal components and control flows
+
+## Repository Structure
+
+```
+empirical-study/
+├── README.md                                    # This file
+├── code-variants/                               # Source code materials
+│   ├── variant-a-no-comments/                   # Condition A
+│   └── variant-b-intent-comments/               # Condition B
+├── questionnaires/                              # Pre-task questionnaire
+├── diagram-materials/                           # Block diagram templates
+├── instructions/                                # Participant instructions
+├── ground-truth/                                # Reference architecture & scoring
+└── documentation/                               # Study protocol
+```
+
+## Materials Description
+
+### Code Variants
+Two versions of a small JavaScript arithmetic expression evaluator (`calc-lib`):
+- **Variant A:** Implementation without function-level intent comments
+- **Variant B:** Identical implementation with intent comments describing purpose, inputs, outputs, and error conditions
+
+### Experimental Instruments
+- **Programming Experience Questionnaire:** Captures participant background
+- **Block Diagram Template:** Fixed layout for externalizing mental models
+- **Label Sheet:** 10 component names (7 real + 3 decoys)
+- **Instruction Sheet:** Task description and guidelines
+
+### Ground Truth
+- **Architecture Diagram:** Reference model with 7 components and flows
+- **Scoring Rubric:** Point system for evaluating diagram accuracy
+
+## Using These Materials
+
+### For Replication
+1. Print all materials from the respective folders
+2. Randomly assign participants to Variant A or B
+3. Follow the protocol in `documentation/study-protocol.pdf`
+4. Score diagrams using `ground-truth/scoring-rubric.pdf`
+
+### For Review
+All materials are provided in ready-to-use PDF format. Source code variants are in JavaScript and can be tested with Node.js.
+
+## Authors
+
+- **Huzefa Ismail Jadliwala** - huzefa-ismail.jadliwala@s2023.tu-chemnitz.de
+- **Karan Suhas Dhanawade** - karan-suhas.dhanawade@s2023.tu-chemnitz.de
+
+*MSc. in Web Engineering, TU Chemnitz*
+
+## License
+
+This work is licensed under CC-BY 4.0. You are free to use, share, and adapt these materials with attribution.
+
+## Citation
+
+If you use these materials, please cite:
+
+```
+Jadliwala, H. I., & Dhanawade, K. S. (2024). Measuring Developers' Mental 
+Models of Library Software Systems: The Effect of Function-Level Intent Comments. 
+TU Chemnitz. https://github.com/Huzefa-Jadliwala/empirical-study
+```
+
+## Contact
+
+For questions about this study or materials, please contact the authors via email.
+
+
+================================================================================
+FILE: code-variants/variant-b-intent-comments/index.js
+================================================================================
+
+// calc-lib/index.js
+// Entry point for the arithmetic expression evaluator
+
+import { processExpression } from './src/lib.js';
+
+export function evaluate(expression) {
+  try {
+    const result = processExpression(expression);
+    return result;
+  } catch (error) {
+    throw new Error(`Evaluation failed: ${error.message}`);
+  }
+}
+
+
+================================================================================
+FILE: code-variants/variant-b-intent-comments/package.json
+================================================================================
+
+{
+  "name": "calc-lib",
+  "version": "1.0.0",
+  "description": "Simple arithmetic expression evaluator for research study",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "calculator",
+    "expression-evaluator",
+    "arithmetic"
+  ],
+  "author": "Research Study",
+  "license": "MIT"
+}
+
+
+================================================================================
+FILE: code-variants/variant-b-intent-comments/test.js
+================================================================================
+
+// test.js
+// Simple test cases to verify calc-lib functionality
+
+import { evaluate } from './index.js';
+
+console.log('Testing calc-lib...\n');
+
+// Test 1: Simple addition
+try {
+  const result1 = evaluate('2 + 3');
+  console.log('✓ Test 1 passed: "2 + 3" =', result1);
+  console.assert(result1 === 5, 'Expected 5');
+} catch (e) {
+  console.log('✗ Test 1 failed:', e.message);
+}
+
+// Test 2: Success case from study
+try {
+  const result2 = evaluate('2 + (3 - 1)');
+  console.log('✓ Test 2 passed: "2 + (3 - 1)" =', result2);
+  console.assert(result2 === 4, 'Expected 4');
+} catch (e) {
+  console.log('✗ Test 2 failed:', e.message);
+}
+
+// Test 3: Multiplication
+try {
+  const result3 = evaluate('10 / 2');
+  console.log('✓ Test 3 passed: "10 / 2" =', result3);
+  console.assert(result3 === 5, 'Expected 5');
+} catch (e) {
+  console.log('✗ Test 3 failed:', e.message);
+}
+
+// Test 4: Error case from study (unbalanced parentheses)
+try {
+  const result4 = evaluate('2 + (3 - )');
+  console.log('✗ Test 4 failed: Should have thrown error');
+} catch (e) {
+  console.log('✓ Test 4 passed: Correctly caught error:', e.message);
+}
+
+// Test 5: Division by zero
+try {
+  const result5 = evaluate('10 / 0');
+  console.log('✗ Test 5 failed: Should have thrown error');
+} catch (e) {
+  console.log('✓ Test 5 passed: Correctly caught division by zero');
+}
+
+// Test 6: Nested parentheses
+try {
+  const result6 = evaluate('((2 + 3) * 4)');
+  console.log('✓ Test 6 passed: "((2 + 3) * 4)" =', result6);
+  console.assert(result6 === 20, 'Expected 20');
+} catch (e) {
+  console.log('✗ Test 6 failed:', e.message);
+}
+
+console.log('\nAll tests completed!');
+
+
+================================================================================
+FILE: code-variants/variant-b-intent-comments/src/lib.js
+================================================================================
+
+// calc-lib/src/lib.js
+
+export function processExpression(expr) {
+  const input = readInput(expr);
+  
+  if (!checkShape(input)) {
+    log('Invalid expression structure');
+    throw new Error('Malformed expression');
+  }
+  
+  const tokens = tokenize(input);
+  const processed = solveGroups(tokens);
+  const operator = chooseOperator(processed);
+  const result = compute(processed[0], operator, processed[2]);
+  
+  return print(result);
+}
+
+/**
+ * PURPOSE: Accepts and prepares the raw expression string for processing
+ * INPUTS: expr (string) - raw expression from user
+ * OUTPUTS: string - trimmed expression ready for validation
+ * ERRORS: None
+ */
+function readInput(expr) {
+  return expr.trim();
+}
+
+/**
+ * PURPOSE: Validates the structure of the expression, checking for balanced parentheses
+ * INPUTS: input (string) - the expression to validate
+ * OUTPUTS: boolean - true if parentheses are balanced and structure is valid, false otherwise
+ * ERRORS: None (returns false on invalid structure)
+ */
+function checkShape(input) {
+  let depth = 0;
+  for (let char of input) {
+    if (char === '(') depth++;
+    if (char === ')') depth--;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+function tokenize(input) {
+  const tokens = [];
+  let current = '';
+  
+  for (let char of input) {
+    if (char === ' ') continue;
+    if ('+-*/'.includes(char) || char === '(' || char === ')') {
+      if (current) tokens.push(current);
+      tokens.push(char);
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  if (current) tokens.push(current);
+  return tokens;
+}
+
+/**
+ * PURPOSE: Recursively processes parenthesized sub-expressions from innermost to outermost
+ * INPUTS: tokens (array) - tokenized expression containing numbers, operators, and parentheses
+ * OUTPUTS: array - simplified tokens with all groups resolved to their computed values
+ * ERRORS: May throw if nested computation encounters errors
+ */
+function solveGroups(tokens) {
+  while (tokens.includes('(')) {
+    const start = tokens.lastIndexOf('(');
+    let end = start;
+    
+    for (let i = start; i < tokens.length; i++) {
+      if (tokens[i] === ')') {
+        end = i;
+        break;
+      }
+    }
+    
+    const group = tokens.slice(start + 1, end);
+    const op = chooseOperator(group);
+    const value = compute(parseFloat(group[0]), op, parseFloat(group[2]));
+    
+    tokens.splice(start, end - start + 1, value.toString());
+  }
+  
+  return tokens;
+}
+
+/**
+ * PURPOSE: Identifies the arithmetic operator in a set of tokens
+ * INPUTS: tokens (array) - array of tokens containing numbers and an operator
+ * OUTPUTS: string - the operator character (+, -, *, /) or null if none found
+ * ERRORS: None (returns null if no operator present)
+ */
+function chooseOperator(tokens) {
+  for (let token of tokens) {
+    if ('+-*/'.includes(token)) {
+      return token;
+    }
+  }
+  return null;
+}
+
+/**
+ * PURPOSE: Performs the arithmetic calculation for two operands and an operator
+ * INPUTS: a (number) - first operand
+ *         operator (string) - one of +, -, *, /
+ *         b (number) - second operand
+ * OUTPUTS: number - result of the calculation
+ * ERRORS: Throws Error on division by zero or invalid operator
+ */
+function compute(a, operator, b) {
+  switch (operator) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': 
+      if (b === 0) {
+        log('Division by zero attempted');
+        throw new Error('Division by zero');
+      }
+      return a / b;
+    default:
+      log(`Unknown operator: ${operator}`);
+      throw new Error('Invalid operator');
+  }
+}
+
+/**
+ * PURPOSE: Formats the final result for output
+ * INPUTS: result (number) - computed result
+ * OUTPUTS: number - formatted result (currently returns as-is)
+ * ERRORS: None
+ */
+function print(result) {
+  return result;
+}
+
+/**
+ * PURPOSE: Records error messages and diagnostic information
+ * INPUTS: message (string) - error or diagnostic message
+ * OUTPUTS: None (logs to console.error)
+ * ERRORS: None
+ */
+function log(message) {
+  console.error(`[calc-lib] ${message}`);
+}
+
+
+================================================================================
+FILE: code-variants/variant-a-no-comments/index.js
+================================================================================
+
+// calc-lib/index.js
+// Entry point for the arithmetic expression evaluator
+
+import { processExpression } from './src/lib.js';
+
+export function evaluate(expression) {
+  try {
+    const result = processExpression(expression);
+    return result;
+  } catch (error) {
+    throw new Error(`Evaluation failed: ${error.message}`);
+  }
+}
+
+
+================================================================================
+FILE: code-variants/variant-a-no-comments/package.json
+================================================================================
+
+{
+  "name": "calc-lib",
+  "version": "1.0.0",
+  "description": "Simple arithmetic expression evaluator for research study",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "calculator",
+    "expression-evaluator",
+    "arithmetic"
+  ],
+  "author": "Research Study",
+  "license": "MIT"
+}
+
+
+================================================================================
+FILE: code-variants/variant-a-no-comments/test.js
+================================================================================
+
+// test.js
+// Simple test cases to verify calc-lib functionality
+
+import { evaluate } from './index.js';
+
+console.log('Testing calc-lib...\n');
+
+// Test 1: Simple addition
+try {
+  const result1 = evaluate('2 + 3');
+  console.log('✓ Test 1 passed: "2 + 3" =', result1);
+  console.assert(result1 === 5, 'Expected 5');
+} catch (e) {
+  console.log('✗ Test 1 failed:', e.message);
+}
+
+// Test 2: Success case from study
+try {
+  const result2 = evaluate('2 + (3 - 1)');
+  console.log('✓ Test 2 passed: "2 + (3 - 1)" =', result2);
+  console.assert(result2 === 4, 'Expected 4');
+} catch (e) {
+  console.log('✗ Test 2 failed:', e.message);
+}
+
+// Test 3: Multiplication
+try {
+  const result3 = evaluate('10 / 2');
+  console.log('✓ Test 3 passed: "10 / 2" =', result3);
+  console.assert(result3 === 5, 'Expected 5');
+} catch (e) {
+  console.log('✗ Test 3 failed:', e.message);
+}
+
+// Test 4: Error case from study (unbalanced parentheses)
+try {
+  const result4 = evaluate('2 + (3 - )');
+  console.log('✗ Test 4 failed: Should have thrown error');
+} catch (e) {
+  console.log('✓ Test 4 passed: Correctly caught error:', e.message);
+}
+
+// Test 5: Division by zero
+try {
+  const result5 = evaluate('10 / 0');
+  console.log('✗ Test 5 failed: Should have thrown error');
+} catch (e) {
+  console.log('✓ Test 5 passed: Correctly caught division by zero');
+}
+
+// Test 6: Nested parentheses
+try {
+  const result6 = evaluate('((2 + 3) * 4)');
+  console.log('✓ Test 6 passed: "((2 + 3) * 4)" =', result6);
+  console.assert(result6 === 20, 'Expected 20');
+} catch (e) {
+  console.log('✗ Test 6 failed:', e.message);
+}
+
+console.log('\nAll tests completed!');
+
+
+================================================================================
+FILE: code-variants/variant-a-no-comments/src/lib.js
+================================================================================
+
+// calc-lib/src/lib.js
+
+export function processExpression(expr) {
+  const input = readInput(expr);
+  
+  if (!checkShape(input)) {
+    log('Invalid expression structure');
+    throw new Error('Malformed expression');
+  }
+  
+  const tokens = tokenize(input);
+  const processed = solveGroups(tokens);
+  const operator = chooseOperator(processed);
+  const result = compute(processed[0], operator, processed[2]);
+  
+  return print(result);
+}
+
+
+function readInput(expr) {
+  return expr.trim();
+}
+
+
+function checkShape(input) {
+  let depth = 0;
+  for (let char of input) {
+    if (char === '(') depth++;
+    if (char === ')') depth--;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+function tokenize(input) {
+  const tokens = [];
+  let current = '';
+  
+  for (let char of input) {
+    if (char === ' ') continue;
+    if ('+-*/'.includes(char) || char === '(' || char === ')') {
+      if (current) tokens.push(current);
+      tokens.push(char);
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  if (current) tokens.push(current);
+  return tokens;
+}
+
+
+function solveGroups(tokens) {
+  while (tokens.includes('(')) {
+    const start = tokens.lastIndexOf('(');
+    let end = start;
+    
+    for (let i = start; i < tokens.length; i++) {
+      if (tokens[i] === ')') {
+        end = i;
+        break;
+      }
+    }
+    
+    const group = tokens.slice(start + 1, end);
+    const op = chooseOperator(group);
+    const value = compute(parseFloat(group[0]), op, parseFloat(group[2]));
+    
+    tokens.splice(start, end - start + 1, value.toString());
+  }
+  
+  return tokens;
+}
+
+
+function chooseOperator(tokens) {
+  for (let token of tokens) {
+    if ('+-*/'.includes(token)) {
+      return token;
+    }
+  }
+  return null;
+}
+
+
+function compute(a, operator, b) {
+  switch (operator) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': 
+      if (b === 0) {
+        log('Division by zero attempted');
+        throw new Error('Division by zero');
+      }
+      return a / b;
+    default:
+      log(`Unknown operator: ${operator}`);
+      throw new Error('Invalid operator');
+  }
+}
+
+
+function print(result) {
+  return result;
+}
+
+
+function log(message) {
+  console.error(`[calc-lib] ${message}`);
+}
+
+
+================================================================================
+FILE: documentation/study-protocol.md
+================================================================================
+
+# Study Protocol
+## Measuring Developers' Mental Models of Library Software Systems
+
+**Version:** 1.0  
+**Date:** December 2024  
+**Researchers:** Huzefa Ismail Jadliwala, Karan Suhas Dhanawade
+
+---
+
+## Overview
+
+This protocol describes the standardized procedure for conducting experimental sessions to investigate how function-level intent comments affect developers' mental models of library modules.
+
+**Study Design:** Between-subjects controlled experiment  
+**Conditions:** 2 (Variant A: No Comments vs. Variant B: Intent Comments)  
+**Target Sample:** 20 participants (10 per condition)  
+**Session Duration:** ~30-35 minutes per participant
+
+---
+
+## Pre-Session Preparation
+
+### Materials Checklist
+
+For **each** participant session, prepare the following materials:
+
+**General Materials:**
+- [ ] Informed consent form (2 copies: 1 for participant, 1 for records)
+- [ ] Programming experience questionnaire
+- [ ] Instruction sheet
+- [ ] Warmup exercise sheet
+- [ ] Block diagram template
+- [ ] Component label sheet
+- [ ] Pen or pencil
+- [ ] Timer/stopwatch
+
+**Condition-Specific Materials:**
+- [ ] **Variant A** (No Comments): calc-lib code without intent comments
+- [ ] **Variant B** (Intent Comments): calc-lib code with intent comments
+
+**Researcher Materials:**
+- [ ] Participant assignment list (randomized conditions)
+- [ ] Scoring rubric
+- [ ] Ground truth architecture document
+- [ ] Session notes template
+
+### Room Setup
+
+- [ ] Quiet room with minimal distractions
+- [ ] Individual workspace with desk/table
+- [ ] Comfortable seating
+- [ ] Good lighting
+- [ ] No computer or internet access available
+- [ ] Researcher seated at distance (not watching over shoulder)
+
+### Randomization
+
+Before data collection begins:
+1. Generate random assignment of participant IDs to conditions
+2. Ensure balance: aim for equal allocation (10 per condition)
+3. Use blocked randomization if possible (blocks of 2-4)
+4. Document the randomization scheme
+
+---
+
+## Session Procedure
+
+### Phase 1: Introduction and Consent (5 minutes)
+
+**Script:**
+
+> "Hello! Thank you for participating in our study today. My name is [Researcher Name], and I'm conducting research on how developers understand software libraries.
+> 
+> Before we begin, I need to explain the study and obtain your informed consent. This will take about 5 minutes, and you're welcome to ask questions at any point."
+
+**Steps:**
+1. Hand participant the informed consent form
+2. Read through (or have participant read) the key points:
+   - Study purpose
+   - What they'll do
+   - Voluntary participation
+   - Privacy protections
+3. Answer any questions
+4. If participant agrees, have them sign consent form
+5. Provide participant with their copy
+6. Assign and record Participant ID
+
+**If participant declines:** Thank them politely and end session. Do not pressure or persuade.
+
+---
+
+### Phase 2: Programming Experience Questionnaire (5 minutes)
+
+**Script:**
+
+> "Great! Now I'd like you to complete a short questionnaire about your programming background. This helps us understand our participant sample. Please answer as accurately as you can. There are no right or wrong answers."
+
+**Steps:**
+1. Hand participant the questionnaire
+2. Provide pen/pencil
+3. Let participant complete independently
+4. Collect completed questionnaire
+5. Verify Participant ID is recorded
+
+**Note:** Researcher remains available but does not watch participant fill out questionnaire.
+
+---
+
+### Phase 3: Warmup Exercise (5 minutes)
+
+**Script:**
+
+> "Before we start the main task, you'll complete a brief warmup exercise to get familiar with the block diagram format. This is just practice – it won't be scored."
+
+**Steps:**
+1. Hand participant warmup exercise sheet
+2. Explain the simple email-lib scenario verbally
+3. Give participant 2-3 minutes to complete practice diagram
+4. Review their attempt together
+5. Show the example solution
+6. Clarify any confusion about:
+   - Placing labels
+   - Drawing arrows
+   - Solid vs dashed notation
+
+**Key Points to Emphasize:**
+- Solid arrows = normal/success flow
+- Dashed arrows = error/exception flow
+- Use only provided labels
+- It's okay to leave boxes empty
+
+**Script for transition:**
+
+> "Any questions before we move to the main task? Remember, in the main task, you can't ask me about the code itself, but you can always ask about the diagram format."
+
+---
+
+### Phase 4: Main Task - Code Reading and Diagram Construction (20 minutes)
+
+#### Step 4a: Distribute Materials
+
+**Script:**
+
+> "Now you'll work with a small JavaScript library called calc-lib. You'll read the source code, then construct a block diagram showing its internal components and how they connect.
+>
+> Here are your materials:
+> - The source code [hand appropriate variant A or B]
+> - An instruction sheet explaining the task
+> - A block diagram template
+> - A sheet of component labels
+>
+> Please read the instruction sheet first, then begin reading the code. You have approximately 20 minutes total. Work at your own pace – if you finish early, that's fine."
+
+**Steps:**
+1. Hand participant the appropriate code variant (check randomization list!)
+2. Hand instruction sheet
+3. Hand block diagram template
+4. Hand label sheet
+5. Start timer (or note start time)
+
+#### Step 4b: Monitoring
+
+**Researcher Behavior During Task:**
+- Sit at a distance, avoid watching over participant's shoulder
+- Allow participant to work independently
+- If participant has questions about **format/notation**: answer clearly
+- If participant asks about **code interpretation**: politely redirect
+
+**Response to Code Questions:**
+
+> "I can't help you interpret the code itself – I want to see your own understanding. But I'm happy to clarify the task format or diagram notation if needed."
+
+**Time Warnings:**
+- At 15 minutes: "You have about 5 minutes remaining."
+- At 19 minutes: "Please finish up in the next minute or so."
+- At 20 minutes: "Time's up. Please complete your current thought and we'll wrap up."
+
+#### Step 4c: Collection
+
+**Script:**
+
+> "Thank you! I'll collect your materials now."
+
+**Steps:**
+1. Collect completed block diagram
+2. Collect label sheet
+3. Collect code variant
+4. Collect instruction sheet
+5. Verify Participant ID is on diagram
+6. Check completeness (don't evaluate quality yet)
+
+---
+
+### Phase 5: Debrief and Conclusion (2-3 minutes)
+
+**Script:**
+
+> "That's everything! Thank you so much for your participation. Let me tell you a bit more about what we're studying.
+>
+> [Explain study purpose in more detail if participant is interested]
+>
+> We're comparing two versions of the same code – one with detailed comments and one without – to see if comments help developers form more accurate mental models. Your diagram will be scored based on how well it matches the actual architecture of the library.
+>
+> Do you have any questions about the study or what happens next?"
+
+**Steps:**
+1. Answer any participant questions
+2. Explain when/where results might be published (if asked)
+3. Provide contact information if not already given
+4. Thank participant warmly
+
+**Optional:** If offering compensation (course credit, small payment), arrange now.
+
+---
+
+### Phase 6: Post-Session Documentation (5 minutes)
+
+Immediately after participant leaves:
+
+**Document the following:**
+- [ ] Participant ID
+- [ ] Condition (A or B)
+- [ ] Session date and time
+- [ ] Actual session duration
+- [ ] Any deviations from protocol
+- [ ] Any unusual events or observations
+- [ ] Technical issues (if any)
+
+**Store materials:**
+- [ ] File consent form separately (with identifying info)
+- [ ] Store questionnaire with Participant ID only
+- [ ] Store diagram with Participant ID only
+- [ ] Update participant tracking spreadsheet
+
+---
+
+## Quality Control
+
+### During Data Collection
+
+**Check after every 2-4 participants:**
+- Are conditions balanced?
+- Are materials complete and clear?
+- Any recurring questions suggesting unclear instructions?
+- Any deviations from protocol?
+
+**If issues arise:**
+- Document the issue
+- Discuss with co-researcher
+- Revise materials if needed (note version changes)
+- Consider whether to exclude affected data
+
+### Pilot Study (Before Main Collection)
+
+**Conduct 2-3 pilot sessions to validate:**
+1. **Timing:** Can participants complete tasks in 20 minutes?
+2. **Clarity:** Are instructions understood without confusion?
+3. **Materials:** Are code variants readable and comparable?
+4. **Scoring:** Can rubric be applied reliably?
+
+**After pilot:**
+- Refine materials based on feedback
+- Adjust time limits if needed
+- Clarify ambiguous instructions
+- Test inter-rater reliability on pilot diagrams
+
+---
+
+## Handling Special Situations
+
+### Participant Wants to Withdraw
+
+**Response:**
+
+> "That's absolutely fine. You can stop at any time. Would you like me to destroy your materials, or are you okay with us using what you've completed so far?"
+
+**Action:**
+- Respect their decision completely
+- If they request data deletion, destroy materials immediately
+- Thank them for their time
+
+### Participant Finishes Very Early (<10 minutes)
+
+**Check:**
+- Did they understand the task?
+- Is diagram complete (components + arrows)?
+
+**If incomplete:**
+
+> "I notice your diagram looks pretty brief. Did you have a chance to think about the error case flow? You still have time if you'd like to add more detail."
+
+**If they insist they're done:** Accept and proceed.
+
+### Participant Runs Significantly Over Time (>25 minutes)
+
+**Response:**
+
+> "I know this is challenging, but we do need to wrap up soon. Why don't you complete the part you're working on now, and we'll call it there."
+
+**Action:**
+- Note actual time spent
+- Collect materials
+- Consider whether extreme timing suggests task difficulty issues
+
+### Technical Issues (e.g., Materials Printing Error)
+
+**Response:**
+- Apologize for the inconvenience
+- Decide whether to reschedule or continue with available materials
+- Document the issue clearly
+- Consider excluding data if materials were significantly compromised
+
+---
+
+## Data Management After Collection
+
+### Immediate Post-Session
+
+1. **Anonymization check:**
+   - Remove any handwritten names
+   - Ensure only Participant ID is present
+   - Separate consent forms (stored with names) from data materials
+
+2. **Digital backup:**
+   - Scan all completed diagrams
+   - Store scans in secure, encrypted folder
+   - Name files: `P001_diagram.pdf`, `P002_diagram.pdf`, etc.
+
+3. **Tracking:**
+   - Update participant tracking spreadsheet
+   - Mark session as complete
+   - Note any issues
+
+### After All Data Collected
+
+1. **Scoring:**
+   - Two independent scorers evaluate 20% of diagrams
+   - Calculate inter-rater reliability
+   - Resolve disagreements
+   - Complete scoring of remaining diagrams
+
+2. **Data entry:**
+   - Enter scores into analysis spreadsheet
+   - Double-check entries
+   - Verify no missing data
+
+3. **Storage:**
+   - Store physical materials in locked cabinet
+   - Backup digital files on university servers
+   - Document data provenance
+
+---
+
+## Ethical Considerations
+
+### Privacy Protection
+
+- **Never** link personally identifiable information with research data
+- Store consent forms (with signatures) separately from data materials
+- Use Participant IDs consistently
+- Destroy drafts or intermediate materials containing names
+
+### Respect and Dignity
+
+- Treat all participants with respect regardless of performance
+- Never make participants feel inadequate for struggling with tasks
+- Thank participants sincerely
+- Respond to questions and concerns thoughtfully
+
+### Data Protection (GDPR Compliance)
+
+- Obtain explicit informed consent before data collection
+- Provide clear information about data usage
+- Honor requests for data deletion (before analysis begins)
+- Store data securely for mandated retention period (10 years)
+- Make anonymized data publicly available only as specified in consent
+
+---
+
+## Contingency Planning
+
+### Low Recruitment
+
+If <20 participants recruited after reasonable effort:
+- Proceed with reduced sample (document limitation)
+- Consider lowering target to 16 (8 per condition) as minimum
+- Report actual power in results
+
+### Unbalanced Conditions
+
+If randomization yields imbalance (e.g., 7 vs 13):
+- Use statistical methods appropriate for unequal n
+- Report imbalance in limitations
+- Consider whether to recruit additional participants for smaller group
+
+### Protocol Violations
+
+If major protocol violation occurs:
+- Document incident thoroughly
+- Discuss with co-researcher
+- Decide whether to exclude affected data
+- Report in methods section
+
+---
+
+## Researcher Training
+
+Before conducting first session, researchers should:
+
+1. **Memorize scripts:** Know what to say at each phase
+2. **Practice timing:** Run through protocol multiple times
+3. **Role-play:** Practice with colleague as "participant"
+4. **Review rubric:** Understand scoring criteria thoroughly
+5. **Test materials:** Ensure all materials print correctly and are organized
+
+---
+
+## Contact and Support
+
+**For protocol questions during data collection:**
+- Huzefa Ismail Jadliwala: huzefa-ismail.jadliwala@s2023.tu-chemnitz.de
+- Karan Suhas Dhanawade: karan-suhas.dhanawade@s2023.tu-chemnitz.de
+
+**For technical issues (repository, materials):**
+- Check repository: https://github.com/Huzefa-Jadliwala/empirical-study
+- Email researchers with issue description
+
+---
+
+*This protocol is designed to ensure standardized, ethical, and replicable data collection.*
+
+
+================================================================================
+FILE: instructions/consent-form.md
+================================================================================
+
+# Informed Consent Form
+## Research Study Participation
+
+---
+
+**Study Title:** Measuring Developers' Mental Models of Library Software Systems: The Effect of Function-Level Intent Comments
+
+**Researchers:**  
+- Huzefa Ismail Jadliwala (huzefa-ismail.jadliwala@s2023.tu-chemnitz.de)
+- Karan Suhas Dhanawade (karan-suhas.dhanawade@s2023.tu-chemnitz.de)
+
+**Institution:** Technische Universität Chemnitz, Faculty of Computer Science
+
+---
+
+## Study Purpose
+
+You are invited to participate in a research study investigating how developers understand the internal structure of software library modules. Specifically, we are studying whether different styles of code documentation affect how accurately developers can identify internal components and control flows.
+
+---
+
+## What You Will Do
+
+If you agree to participate, you will:
+
+1. Complete a short questionnaire about your programming background (5 minutes)
+2. Read the source code of a small JavaScript library module (10-15 minutes)
+3. Construct a block diagram showing the internal components and control flows (10-15 minutes)
+
+**Total time commitment:** Approximately 30 minutes
+
+---
+
+## Voluntary Participation
+
+Your participation in this study is **completely voluntary**. You may:
+- Choose not to participate at all
+- Withdraw from the study at any time without penalty
+- Skip any question you prefer not to answer
+- Request that your data be removed from the study (up until data analysis begins)
+
+Your decision to participate or not will have **no effect** on your academic standing, grades, or relationship with the university.
+
+---
+
+## Risks and Benefits
+
+**Risks:**  
+This study involves minimal risk. You may experience:
+- Mild cognitive fatigue from reading code and constructing diagrams
+- Minor frustration if the task is challenging
+
+These risks are no greater than those encountered in typical coursework.
+
+**Benefits:**  
+You may not receive direct personal benefit from participation. However, your contribution will:
+- Advance understanding of how developers learn software libraries
+- Inform best practices for software documentation
+- Contribute to empirical software engineering research
+
+---
+
+## Data Privacy and Confidentiality
+
+Your privacy will be protected through the following measures:
+
+### Anonymization
+- You will be assigned a random **Participant ID** (e.g., P001, P002)
+- No personally identifying information (name, email, student ID) will be collected or stored with your responses
+- Your completed materials will be labeled only with your Participant ID
+
+### Data Storage
+- All data will be stored securely on password-protected university servers
+- Only the study researchers will have access to the raw data
+- Data will be retained for 10 years in accordance with good scientific practice (DFG guidelines)
+
+### Data Usage
+- Only **anonymized, aggregated data** will be reported in publications and presentations
+- Individual responses will never be identifiable
+- Example diagrams may be published, but only after removing any potentially identifying features (e.g., handwriting styles)
+
+### GDPR Compliance
+This study complies with the European General Data Protection Regulation (GDPR). You have the right to:
+- Access your data
+- Request correction of your data
+- Request deletion of your data (before analysis begins)
+- Object to data processing
+- Lodge a complaint with a supervisory authority
+
+---
+
+## Data Sharing
+
+Anonymized data and study materials will be made publicly available in an online repository to support:
+- Scientific transparency
+- Replication by other researchers
+- Advancement of empirical software engineering methods
+
+No individual participant will be identifiable from these shared materials.
+
+---
+
+## Contact Information
+
+### For questions about the study:
+- Huzefa Ismail Jadliwala: huzefa-ismail.jadliwala@s2023.tu-chemnitz.de
+- Karan Suhas Dhanawade: karan-suhas.dhanawade@s2023.tu-chemnitz.de
+
+### For questions about your rights as a research participant:
+- TU Chemnitz Data Protection Officer: datenschutz@tu-chemnitz.de
+
+---
+
+## Statement of Consent
+
+By signing below, I confirm that:
+
+- [ ] I have read and understood this consent form
+- [ ] I have had the opportunity to ask questions about the study
+- [ ] I understand that my participation is voluntary
+- [ ] I understand that I may withdraw at any time without penalty
+- [ ] I understand how my data will be collected, stored, and used
+- [ ] I agree to participate in this research study
+
+---
+
+**Participant Name (printed):** _________________________________________
+
+**Participant Signature:** _________________________________________
+
+**Date:** _________________________________________
+
+---
+
+**Participant ID (assigned by researcher):** __________
+
+---
+
+**Researcher Signature:** _________________________________________
+
+**Date:** _________________________________________
+
+---
+
+## Copy for Participant
+
+Please keep a copy of this consent form for your records.
+
+---
+
+*Thank you for your contribution to empirical software engineering research!*
+
+
+================================================================================
+FILE: instructions/instruction-sheet.md
+================================================================================
+
+# Block Diagram Task Instructions
+
+**Participant ID:** __________
+
+---
+
+## Task Overview
+
+You will read the source code of a small JavaScript library module called **calc-lib**, which evaluates arithmetic expressions. Your task is to construct a **block diagram** that shows the internal components of this module and how control flows between them.
+
+---
+
+## What is calc-lib?
+
+**calc-lib** is a simple arithmetic expression evaluator. It accepts strings containing numbers, arithmetic operators (+, -, *, /), and parentheses, and returns the computed result.
+
+### Examples:
+- Input: `"2 + (3 - 1)"` → Output: `4`
+- Input: `"10 / 2"` → Output: `5`
+- Input: `"2 + (3 - )"` → Error: malformed expression
+
+---
+
+## Your Task
+
+You will construct a block diagram for **two specific scenarios**:
+
+### Scenario 1: Success Case
+**Input:** `"2 + (3 - 1)"`
+
+This expression is valid and should be successfully evaluated to produce the result `4`.
+
+### Scenario 2: Error Case  
+**Input:** `"2 + (3 - )"`
+
+This expression has unbalanced parentheses and is malformed, so it should trigger an error condition.
+
+---
+
+## Materials Provided
+
+You will receive:
+
+1. **Source Code:** The calc-lib module (printed on paper)
+2. **Block Diagram Template:** A page with empty boxes for placing components
+3. **Label Sheet:** A list of component names you can use
+4. **This Instruction Sheet**
+
+---
+
+## Step-by-Step Procedure
+
+### Step 1: Read the Code (10-15 minutes)
+
+Carefully read through the source code of calc-lib. You may:
+- Underline or highlight parts of the code
+- Make notes in the margins
+- Read through the code multiple times
+
+**Important:** Do NOT use any external tools, IDEs, or internet resources. Work only with the printed materials.
+
+### Step 2: Place Component Labels (5 minutes)
+
+Using the **Label Sheet**, place component names into the boxes on the **Block Diagram Template**. 
+
+- Each box represents one internal component of the library
+- Use ONLY the component names provided on the Label Sheet
+- You do NOT need to use all available labels
+- You MAY leave some boxes empty
+- Place labels based on your understanding of what components exist inside calc-lib
+
+### Step 3: Draw Success Flow (5 minutes)
+
+Draw **solid arrows (→)** between boxes to show how control flows through components when processing the **success case** input `"2 + (3 - 1)"`.
+
+- Start from the entry point
+- Show the sequence of components that are activated
+- End at the component that produces the final output
+
+### Step 4: Draw Error Flow (5 minutes)
+
+Draw **dashed arrows (⇢)** to show how control flows when processing the **error case** input `"2 + (3 - )"`.
+
+- The error flow may share some components with the success flow
+- The error flow will diverge from the success flow at some point
+- Show where the error is detected and how it is handled
+
+---
+
+## Important Guidelines
+
+✓ **DO:**
+- Base your diagram on your understanding from reading the code
+- Use only the component labels provided on the Label Sheet
+- Draw arrows to show the flow of control between components
+- Feel free to ask the researcher if you have questions about the **task format** or **diagram notation**
+
+✗ **DO NOT:**
+- Add new component names not on the Label Sheet
+- Use any external tools, internet, or AI assistants
+- Ask the researcher for help understanding the code itself
+- Worry about getting everything "perfect" – we want to see YOUR understanding
+
+---
+
+## Legend
+
+**Solid Arrow (→):** Normal flow (success case)  
+**Dashed Arrow (⇢):** Error flow (error case)
+
+---
+
+## Time Limit
+
+You have approximately **20-25 minutes** to complete this task. The researcher will let you know when time is running out. Work at a comfortable pace – it's okay if you don't finish everything perfectly.
+
+---
+
+## Questions?
+
+If you have any questions about:
+- What you're supposed to do
+- How to fill out the diagram
+- The notation or format
+
+Please ask the researcher NOW before you begin reading the code.
+
+---
+
+**When you're ready, please begin by reading the source code.**
+
+*Good luck!*
+
+
+================================================================================
+FILE: ground-truth/ground-truth-architecture.md
+================================================================================
+
+# Ground Truth Architecture
+## calc-lib Module
+
+**Version:** 1.0  
+**Purpose:** Reference model for scoring participant block diagrams
+
+---
+
+## Component Inventory
+
+### True Components (7)
+
+The calc-lib module contains exactly **7 internal components**:
+
+1. **Input Reader** - Accepts and prepares raw expression string (`readInput` function)
+2. **Shape Checker** - Validates parenthesis balance and basic syntax (`checkShape` function)
+3. **Group Solver** - Recursively evaluates parenthesized sub-expressions (`solveGroups` function)
+4. **Operator Chooser** - Selects appropriate arithmetic operation (`chooseOperator` function)
+5. **Compute** - Performs arithmetic calculation (`compute` function)
+6. **Printer** - Formats successful output (`print` function)
+7. **Logger** - Records errors and diagnostic information (`log` function)
+
+### Decoy Components (3)
+
+These components do **NOT** exist in calc-lib:
+
+8. **Cache** - No caching mechanism exists
+9. **Network Client** - No network operations
+10. **Auth** - No authentication or authorization
+
+---
+
+## Control Flow: Success Case
+
+**Input:** `"2 + (3 - 1)"`  
+**Expected Output:** `4`
+
+### Flow Sequence (6 edges):
+
+```
+evaluate (entry)
+    ↓
+Input Reader ───────→ reads "2 + (3 - 1)"
+    ↓
+Shape Checker ──────→ validates parentheses (balanced ✓)
+    ↓
+Group Solver ───────→ solves "(3 - 1)" = 2, then processes "2 + 2"
+    ↓
+Operator Chooser ───→ identifies "+" operator
+    ↓
+Compute ────────────→ calculates 2 + 2 = 4
+    ↓
+Printer ────────────→ returns 4
+```
+
+### Directed Edges (Success):
+1. Input Reader → Shape Checker
+2. Shape Checker → Group Solver
+3. Group Solver → Operator Chooser
+4. Operator Chooser → Compute
+5. Compute → Printer
+6. Printer → (end/return)
+
+**Total: 6 correct success-flow edges**
+
+---
+
+## Control Flow: Error Case
+
+**Input:** `"2 + (3 - )"`  
+**Expected Behavior:** Error due to unbalanced/malformed expression
+
+### Flow Sequence (3 edges):
+
+```
+evaluate (entry)
+    ↓
+Input Reader ───────→ reads "2 + (3 - )"
+    ↓
+Shape Checker ──────→ detects unbalanced parentheses (✗)
+    ⇢ (dashed)
+Logger ─────────────→ logs error, throws exception
+```
+
+### Directed Edges (Error):
+1. Input Reader → Shape Checker
+2. Shape Checker ⇢ Logger (dashed/error flow)
+3. Logger → (end/throw)
+
+**Total: 3 correct error-flow edges**
+
+**Note:** The error flow diverges after Shape Checker. Components Group Solver, Operator Chooser, Compute, and Printer are NOT activated in the error case.
+
+---
+
+## Architecture Diagram
+
+```
+┌──────────────────┐
+│ evaluate (entry) │
+└────────┬─────────┘
+         │
+         ▼
+┌────────────────┐
+│  Input Reader  │
+└────────┬───────┘
+         │
+         ▼
+┌────────────────┐
+│ Shape Checker  │────⇢ (error detected)
+└────────┬───────┘                │
+         │ (valid)                ▼
+         ▼                 ┌─────────────┐
+┌────────────────┐         │   Logger    │
+│  Group Solver  │         └─────────────┘
+└────────┬───────┘         (error flow ends)
+         │
+         ▼
+┌──────────────────┐
+│ Operator Chooser │
+└────────┬─────────┘
+         │
+         ▼
+┌────────────────┐
+│    Compute     │
+└────────┬───────┘
+         │
+         ▼
+┌────────────────┐
+│    Printer     │
+└────────────────┘
+(success flow ends)
+```
+
+---
+
+## Component-Function Mapping
+
+| Component | Function Name | File Location |
+|-----------|--------------|---------------|
+| Input Reader | `readInput()` | src/lib.js |
+| Shape Checker | `checkShape()` | src/lib.js |
+| Group Solver | `solveGroups()` | src/lib.js |
+| Operator Chooser | `chooseOperator()` | src/lib.js |
+| Compute | `compute()` | src/lib.js |
+| Printer | `print()` | src/lib.js |
+| Logger | `log()` | src/lib.js |
+
+---
+
+## Expected Participant Challenges
+
+Based on the code structure, participants might:
+
+1. **Miss the Logger** - Only called in error paths, might be overlooked
+2. **Include Cache** - Plausible optimization that doesn't exist
+3. **Confuse tokenize() with Input Reader** - tokenize is a helper, not a separate component
+4. **Merge Group Solver and Compute** - Both do calculations, but serve different roles
+5. **Miss divergent flows** - May not clearly separate success/error paths
+
+---
+
+## Scoring Notes
+
+- Components are scored by correct identification (present in diagram)
+- Flows are scored by correct directed edges
+- Missing true components = 0 points (not -1)
+- Including decoys = -1 point each
+- Incorrect edges (not in ground truth) = -1 point each
+
+**Maximum Score:** 7 (components) + 6 (success edges) + 3 (error edges) = **16 points**
+
+---
+
+*This document serves as the authoritative reference for scoring participant diagrams.*
+
+
+================================================================================
+FILE: ground-truth/scoring-rubric.md
+================================================================================
+
+
+
+
+================================================================================
+FILE: questionnaires/programming-experience-questionnaire.md
+================================================================================
+
+# Programming Experience Questionnaire
+
+**Participant ID:** __________ *(assigned by researcher)*
+
+**Date:** __________
+
+---
+
+## Instructions
+
+Please answer the following questions about your programming background. This information helps us understand our participant sample and ensure balanced groups. All responses are confidential and will be reported only in aggregate form.
+
+---
+
+## Section 1: Demographics
+
+**1.1 Study Program**
+
+What program are you currently enrolled in?
+
+- [ ] Bachelor's in Computer Science
+- [ ] Bachelor's in Web Engineering  
+- [ ] Master's in Computer Science
+- [ ] Master's in Web Engineering
+- [ ] Other: ___________________________
+
+**1.2 Current Semester**
+
+Which semester are you in? ______
+
+---
+
+## Section 2: Programming Experience
+
+**2.1 Years of Programming**
+
+How many years have you been programming (including coursework and personal projects)?
+
+- [ ] Less than 1 year
+- [ ] 1-2 years
+- [ ] 2-3 years
+- [ ] 3-5 years
+- [ ] More than 5 years
+
+**2.2 JavaScript/TypeScript Experience**
+
+Do you have experience with JavaScript or TypeScript?
+
+- [ ] Yes
+- [ ] No
+
+If yes, approximately how long have you been using JavaScript/TypeScript?
+
+- [ ] Less than 6 months
+- [ ] 6 months - 1 year
+- [ ] 1-2 years
+- [ ] 2-3 years
+- [ ] More than 3 years
+
+**2.3 Primary Programming Languages**
+
+Please list the 2-3 programming languages you use most frequently:
+
+1. _______________________________
+2. _______________________________
+3. _______________________________
+
+---
+
+## Section 3: Library and API Experience
+
+**3.1 Frequency of Library Use**
+
+How often do you use external libraries or APIs in your programming work?
+
+- [ ] Rarely or never
+- [ ] Occasionally (a few times per semester)
+- [ ] Regularly (monthly)
+- [ ] Frequently (weekly or more)
+
+**3.2 Library Familiarity**
+
+How would you rate your overall familiarity with reading and understanding library or module code?
+
+*Please circle one number:*
+
+```
+1           2           3           4           5
+Not at all                Moderately              Very
+familiar                   familiar              familiar
+```
+
+**3.3 Code Reading Experience**
+
+Have you ever had to read through the source code of a library or module to understand how it works internally?
+
+- [ ] Yes, multiple times
+- [ ] Yes, once or twice
+- [ ] No, never
+
+---
+
+## Section 4: Additional Information (Optional)
+
+**4.1 Relevant Experience**
+
+Do you have any professional programming experience (internships, jobs, freelance)?
+
+- [ ] Yes
+- [ ] No
+
+If yes, approximately how long? __________
+
+**4.2 Comments**
+
+Is there anything else about your programming background that might be relevant to this study?
+
+_____________________________________________________________________________
+
+_____________________________________________________________________________
+
+---
+
+**Thank you for completing this questionnaire!**
+
+*Please return this form to the researcher before beginning the main task.*
+
+
+================================================================================
+Total files combined: 15
+================================================================================
